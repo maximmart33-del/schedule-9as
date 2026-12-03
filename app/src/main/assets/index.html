@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="ru"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNTE5Njg3MTIxNTY5MTYwMDk4NSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Y0NmU0MDFjZWZiM2I0MDFfaW5kZXguaHRtbC0yMzQifSwiZXhwIjoxNzk2MzMxNjU5LCJpYXQiOjE3OTYzMjgwNTksImFsZyI6IlJTMjU2In0.U5i-3Yc9sGkR881k-my-Pdx6l2PA-nNiK-ywmhLB3_ZIkYFDTw06kkn5PWjzyfolKxTVVOBNat-YQeQYja55hESwvmOIC1gcZzIZz8MrVT_GHiaoigWMVjduqxyAYszhpdFKH42cu4FJwGAK04XHssETXPZr9v58fxvsCTIbxK7ZHjBgWlURYQyIaSCDKvZf69EI7uRZvS5YJyqnaMp9G7U2hMQRhIt_stpdOYG5cqiyK62mrvFQP_VdS0ItQpkdPZJPQeQxGKxhBLtqAd1WBjBzDroA8Gmm9ySfkcpOTEQxxpzrPPK0aicYanXOPgNA-sAuPmy19m9xUR_N51-5Wg","c_f46e401cefb3b401_index.html-234")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#071327">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Расписание 9-А">
+    <title>Расписание · 9-А</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Библиотека JSZip для сборки готовой папки проекта для GitHub -->
+    
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <style id="appStyles">
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.20) 0%, transparent 45%),
+                linear-gradient(160deg, #020617 0%, #071327 50%, #0b1e3b 100%);
+            min-height: 100vh;
+            color: #f0f9ff;
+            overflow-x: hidden;
+        }
+
+        /* Эффект матового стекла в глубокой голубой теме */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.84) 0%, rgba(12, 30, 58, 0.78) 100%);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            box-shadow:
+                0 22px 50px -12px rgba(2, 6, 23, 0.85),
+                0 0 36px -10px rgba(56, 189, 248, 0.22),
+                inset 0 1px 0 rgba(186, 230, 253, 0.14);
+        }
+
+        .glass-pill {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+        }
+
+        /* Строгий формат Виджета 4×3 для экрана телефона */
+        .widget-4x3 {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 4 / 3;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .widget-4x3 .widget-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1.48fr 1fr;
+        }
+
+        .widget-4x3 .lessons-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 6px 8px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .widget-4x3 .status-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px 10px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .widget-4x3 .lesson-row {
+            padding: 1.5px 5px;
+            font-size: clamp(9.5px, 2.65vw, 11.5px);
+            line-height: 1.22;
+            border-radius: 6px;
+        }
+
+        .widget-4x3 .room-badge {
+            font-size: clamp(8.5px, 2.2vw, 10px);
+            padding: 1px 5px;
+            border-radius: 9999px;
+        }
+
+        .widget-4x3 .clock-hm {
+            font-size: clamp(24px, 7.2vw, 31px);
+            line-height: 1;
+        }
+
+        .widget-4x3 .clock-sec {
+            display: none;
+        }
+
+        /* Полноценный режим Приложения */
+        .mode-full {
+            width: 100%;
+            max-width: 820px;
+        }
+
+        .mode-full .widget-body {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .mode-full .widget-body {
+                grid-template-columns: 1.45fr 1fr;
+            }
+        }
+
+        .mode-full .lessons-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 16px;
+        }
+
+        .mode-full .status-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px;
+        }
+
+        .mode-full .lesson-row {
+            padding: 9px 12px;
+            font-size: 15px;
+            line-height: 1.3;
+            border-radius: 12px;
+        }
+
+        .mode-full .room-badge {
+            font-size: 12px;
+            padding: 2px 9px;
+            border-radius: 9999px;
+        }
+
+        .mode-full .clock-hm {
+            font-size: clamp(36px, 5vw, 48px);
+            line-height: 1;
+        }
+
+        .mode-full .clock-sec {
+            display: inline;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Активный урок */
+        .lesson-active {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.08) 100%);
+            box-shadow: inset 2px 0 0 #38bdf8;
+        }
+
+        /* Выбранный вручную урок (в режиме Приложения) */
+        .lesson-inspected {
+            background: rgba(56, 189, 248, 0.16);
+            box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.45);
+        }
+
+        /* Плавное свечение статуса */
+        .sky-glow {
+            text-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.mb-0\.5{margin-bottom:0.125rem}.mt-1{margin-top:0.25rem}.mt-2\.5{margin-top:0.625rem}.mt-auto{margin-top:auto}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-4{height:1rem}.h-1\.5{height:0.375rem}.w-4{width:1rem}.w-full{width:100%}.w-1\.5{width:0.375rem}.min-w-0{min-width:0px}.max-w-\[820px\]{max-width:820px}.max-w-\[400px\]{max-width:400px}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.grid-cols-\[1fr_auto_1fr\]{grid-template-columns:1fr auto 1fr}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded-\[22px\]{border-radius:22px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-sky-400\/15{border-color:rgb(56 189 248 / 0.15)}.border-sky-400\/20{border-color:rgb(56 189 248 / 0.2)}.border-sky-400\/25{border-color:rgb(56 189 248 / 0.25)}.border-sky-400\/35{border-color:rgb(56 189 248 / 0.35)}.bg-sky-400\/20{background-color:rgb(56 189 248 / 0.2)}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-sky-500\/10{background-color:rgb(14 165 233 / 0.1)}.bg-sky-500\/15{background-color:rgb(14 165 233 / 0.15)}.bg-sky-950\/25{background-color:rgb(8 47 73 / 0.25)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-sky-950\/75{background-color:rgb(8 47 73 / 0.75)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-sky-400{--tw-gradient-from:#38bdf8 var(--tw-gradient-from-position);--tw-gradient-to:rgb(56 189 248 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-cyan-400{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.to-sky-500{--tw-gradient-to:#0ea5e9 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pt-1{padding-top:0.25rem}.text-center{text-align:center}.text-right{text-align:right}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[19px\]{font-size:19px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.capitalize{text-transform:capitalize}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-sky-100{--tw-text-opacity:1;color:rgb(224 242 254 / var(--tw-text-opacity, 1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253 / var(--tw-text-opacity, 1))}.text-sky-200\/75{color:rgb(186 230 253 / 0.75)}.text-sky-200\/80{color:rgb(186 230 253 / 0.8)}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-300\/65{color:rgb(125 211 252 / 0.65)}.text-sky-300\/70{color:rgb(125 211 252 / 0.7)}.text-sky-300\/75{color:rgb(125 211 252 / 0.75)}.text-sky-300\/80{color:rgb(125 211 252 / 0.8)}.text-sky-300\/90{color:rgb(125 211 252 / 0.9)}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-sky-100\/85{color:rgb(224 242 254 / 0.85)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sky-500\/25{--tw-shadow-color:rgb(14 165 233 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.duration-150{transition-duration:150ms}.hover\:bg-sky-400:hover{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-400\/30:hover{background-color:rgb(56 189 248 / 0.3)}.hover\:bg-sky-500\/25:hover{background-color:rgb(14 165 233 / 0.25)}.hover\:bg-sky-400\/10:hover{background-color:rgb(56 189 248 / 0.1)}.hover\:from-sky-300:hover{--tw-gradient-from:#7dd3fc var(--tw-gradient-from-position);--tw-gradient-to:rgb(125 211 252 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-cyan-300:hover{--tw-gradient-to:#67e8f9 var(--tw-gradient-to-position)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-sky-400:focus{--tw-border-opacity:1;border-color:rgb(56 189 248 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-6{padding:1.5rem}.sm\:text-\[11px\]{font-size:11px}.sm\:text-\[12px\]{font-size:12px}.sm\:text-\[13px\]{font-size:13px}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}.sm\:text-\[21px\]{font-size:21px}}</style></head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6 gap-3.5">
+
+    <!-- Верхняя панель: Переключатель превью (только для веб-версии) и дней недели -->
+    <div class="w-full flex flex-col gap-2.5 transition-all duration-300 max-w-[820px]" id="topControls">
+        <!-- Переключатель «Приложение» / «Превью виджета 4×3» (в собранном APK скрыт, т.к. виджет живёт на рабочем столе) -->
+        
+
+        <!-- Переключатель дней недели (Пн–Пт) — отображается в режиме «Приложение» -->
+        <nav class="glass-pill rounded-full p-1 grid grid-cols-5 gap-1" id="dayButtons">
+                    <button onclick="selectDay(1)" class="py-1.5 rounded-full text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer text-sky-200/80 hover:text-white hover:bg-sky-400/10 font-medium">
+                        <span>Пн</span>
+                        
+                    </button>
+                
+                    <button onclick="selectDay(2)" class="py-1.5 rounded-full text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer text-sky-200/80 hover:text-white hover:bg-sky-400/10 font-medium">
+                        <span>Вт</span>
+                        
+                    </button>
+                
+                    <button onclick="selectDay(3)" class="py-1.5 rounded-full text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer text-sky-200/80 hover:text-white hover:bg-sky-400/10 font-medium">
+                        <span>Ср</span>
+                        
+                    </button>
+                
+                    <button onclick="selectDay(4)" class="py-1.5 rounded-full text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer bg-gradient-to-r from-sky-400 to-sky-500 text-slate-950 font-bold shadow-md shadow-sky-500/25">
+                        <span>Чт</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-950"></span>
+                    </button>
+                
+                    <button onclick="selectDay(5)" class="py-1.5 rounded-full text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer text-sky-200/80 hover:text-white hover:bg-sky-400/10 font-medium">
+                        <span>Пт</span>
+                        
+                    </button>
+                </nav>
+    </div>
+
+    <!-- Основная карточка расписания -->
+    <main id="mainCard" class="glass-card overflow-hidden transition-all duration-300 mode-full rounded-3xl">
+        <!-- Шапка: 3 колонки — Название | by rishka | Дата -->
+        <header id="cardHeader" class="grid grid-cols-[1fr_auto_1fr] items-center px-3 py-2 border-b border-sky-400/15 bg-sky-950/25 shrink-0">
+            <h1 id="headerTitle" class="font-bold tracking-tight text-white truncate text-[12px] sm:text-[13px]">
+                Расписание · 9-А
+            </h1>
+            <span id="headerAuthor" class="text-center px-2 font-medium tracking-wide text-sky-300/65 text-[10px] sm:text-[11px] select-none">
+                by rishka
+            </span>
+            <span id="headerDate" class="text-right font-medium text-sky-200/80 capitalize truncate text-[11px] sm:text-[12px]">Четверг, 3 дек</span>
+        </header>
+
+        <!-- Тело карточки: Левая колонка (уроки) + Правая колонка (время и статус) -->
+        <div class="widget-body">
+            <!-- Левая колонка: список уроков (только время начала, предмет и кабинет) -->
+            <section id="lessonsList" class="lessons-col border-r border-sky-400/15">
+                    <div onclick="inspectLesson(0)" class="lesson-row flex items-center justify-between gap-1.5 transition-colors duration-150 text-sky-100/85 hover:bg-sky-400/10 cursor-pointer">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="tabular-nums shrink-0 text-sky-300/70">08:30</span>
+                            <span class="truncate">Профориентация</span>
+                        </div>
+                        <span class="room-badge shrink-0 font-medium tabular-nums bg-sky-950/75 text-sky-200/80 border border-sky-400/15">10</span>
+                    </div>
+                
+                    <div onclick="inspectLesson(1)" class="lesson-row flex items-center justify-between gap-1.5 transition-colors duration-150 text-sky-100/85 hover:bg-sky-400/10 cursor-pointer">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="tabular-nums shrink-0 text-sky-300/70">09:25</span>
+                            <span class="truncate">География</span>
+                        </div>
+                        <span class="room-badge shrink-0 font-medium tabular-nums bg-sky-950/75 text-sky-200/80 border border-sky-400/15">26</span>
+                    </div>
+                
+                    <div onclick="inspectLesson(2)" class="lesson-row flex items-center justify-between gap-1.5 transition-colors duration-150 text-sky-100/85 hover:bg-sky-400/10 cursor-pointer">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="tabular-nums shrink-0 text-sky-300/70">10:20</span>
+                            <span class="truncate">Литература</span>
+                        </div>
+                        <span class="room-badge shrink-0 font-medium tabular-nums bg-sky-950/75 text-sky-200/80 border border-sky-400/15">5</span>
+                    </div>
+                
+                    <div onclick="inspectLesson(3)" class="lesson-row flex items-center justify-between gap-1.5 transition-colors duration-150 text-sky-100/85 hover:bg-sky-400/10 cursor-pointer">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="tabular-nums shrink-0 text-sky-300/70">11:15</span>
+                            <span class="truncate">Труд</span>
+                        </div>
+                        <span class="room-badge shrink-0 font-medium tabular-nums bg-sky-950/75 text-sky-200/80 border border-sky-400/15">маст</span>
+                    </div>
+                
+                    <div onclick="inspectLesson(4)" class="lesson-row flex items-center justify-between gap-1.5 transition-colors duration-150 text-sky-100/85 hover:bg-sky-400/10 cursor-pointer">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="tabular-nums shrink-0 text-sky-300/70">12:05</span>
+                            <span class="truncate">Англ. язык</span>
+                        </div>
+                        <span class="room-badge shrink-0 font-medium tabular-nums bg-sky-950/75 text-sky-200/80 border border-sky-400/15">10/16</span>
+                    </div>
+                
+                    <div onclick="inspectLesson(5)" class="lesson-row flex items-center justify-between gap-1.5 transition-colors duration-150 text-sky-100/85 hover:bg-sky-400/10 cursor-pointer">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="tabular-nums shrink-0 text-sky-300/70">13:00</span>
+                            <span class="truncate">Англ. язык</span>
+                        </div>
+                        <span class="room-badge shrink-0 font-medium tabular-nums bg-sky-950/75 text-sky-200/80 border border-sky-400/15">10/16</span>
+                    </div>
+                
+                    <div onclick="inspectLesson(6)" class="lesson-row flex items-center justify-between gap-1.5 transition-colors duration-150 text-sky-100/85 hover:bg-sky-400/10 cursor-pointer">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="tabular-nums shrink-0 text-sky-300/70">13:50</span>
+                            <span class="truncate">Геометрия</span>
+                        </div>
+                        <span class="room-badge shrink-0 font-medium tabular-nums bg-sky-950/75 text-sky-200/80 border border-sky-400/15">11</span>
+                    </div>
+                
+                    <div onclick="inspectLesson(7)" class="lesson-row flex items-center justify-between gap-1.5 transition-colors duration-150 text-sky-100/85 hover:bg-sky-400/10 cursor-pointer">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="tabular-nums shrink-0 text-sky-300/70">14:35</span>
+                            <span class="truncate">Химия</span>
+                        </div>
+                        <span class="room-badge shrink-0 font-medium tabular-nums bg-sky-950/75 text-sky-200/80 border border-sky-400/15">15</span>
+                    </div>
+                </section>
+
+            <!-- Правая колонка: время МСК и умный статус (урок / перемена / Свободен!) -->
+            <section class="status-col">
+                <div>
+                    <div class="text-[10px] sm:text-xs font-medium text-sky-300/80 mb-0.5">Время МСК</div>
+                    <div class="flex items-baseline gap-0.5 tabular-nums">
+                        <span id="clockHM" class="clock-hm font-extrabold tracking-tight text-white">23:01</span>
+                        <span id="clockSec" class="clock-sec text-base sm:text-lg font-semibold text-sky-300/70">:02</span>
+                    </div>
+                </div>
+
+                <!-- Блок динамического статуса -->
+                <div id="statusBlock" class="mt-auto">
+                <div class="space-y-1">
+                    <div class="text-xs font-medium text-sky-300/90">Уроки окончены</div>
+                    <div class="text-3xl font-extrabold text-sky-300 sky-glow leading-tight">Свободен!</div>
+                    <div class="text-xs text-sky-200/75 tabular-nums">До 15:15 МСК</div>
+                </div>
+            </div>
+            </section>
+        </div>
+
+        <!-- Футер: только диапазон уроков -->
+        <footer class="px-3 py-1.5 border-t border-sky-400/15 bg-sky-950/25 flex items-center justify-between shrink-0">
+            <span id="footerRange" class="text-[10.5px] sm:text-xs font-medium text-sky-200/80 tabular-nums">Уроки: 08:30–15:15</span>
+        </footer>
+    </main>
+
+    <!-- Панель «Тест времени» (только в режиме Приложения, в превью виджета скрыта) -->
+    <section id="testBar" class="w-full max-w-[820px] glass-pill rounded-2xl p-3.5 space-y-2.5 transition-all duration-300">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-300/90">Тест времени</span>
+            <span id="testIndicator" class="text-[11px] font-medium text-sky-300/75">Реальное время МСК</span>
+        </div>
+
+        <!-- Быстрые пресеты -->
+        <div class="flex flex-wrap gap-1.5">
+            <button onclick="applyTestPreset(1, 9, 40)" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-100 border border-sky-400/20 transition cursor-pointer">
+                Урок 2 (09:40)
+            </button>
+            <button onclick="applyTestPreset(1, 10, 10)" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-100 border border-sky-400/20 transition cursor-pointer">
+                Перемена (10:10)
+            </button>
+            <button onclick="applyTestPreset(2, 13, 20)" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-100 border border-sky-400/20 transition cursor-pointer">
+                Вт 6-й урок (13:20)
+            </button>
+            <button onclick="applyTestPreset(2, 13, 45)" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-100 border border-sky-400/20 transition cursor-pointer">
+                Вт Свободен (13:45)
+            </button>
+            <button onclick="applyTestPreset(4, 22, 4)" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-100 border border-sky-400/20 transition cursor-pointer">
+                Чт Вечер (22:04)
+            </button>
+            <button onclick="resetToRealTime()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 border border-sky-400/35 transition cursor-pointer">
+                Реальное МСК
+            </button>
+        </div>
+
+        <!-- Ручной ввод времени -->
+        <div class="flex items-center gap-2 pt-1">
+            <input id="customTimeInput" type="time" value="09:40" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 text-white border border-sky-400/25 focus:outline-none focus:border-sky-400">
+            <button onclick="applyCustomTime()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+                Применить время
+            </button>
+        </div>
+    </section>
+
+    <!-- Блок экспорта готовой папки Android-проекта для GitHub (APK + виджет 4×3 на рабочий стол) -->
+    
+
+    <script>
+        // =========================================================
+        // 1. РАСПИСАНИЕ ЗВОНКОВ И УРОКОВ 9-А (ПО ФОТО ПОЛЬЗОВАТЕЛЯ)
+        // =========================================================
+
+        // Расписание звонков (одинаковое для всех дней 5-11 классов по 2-му фото)
+        const BELLS = [
+            { num: 1, start: '08:30', end: '09:10', breakAfter: 15 },
+            { num: 2, start: '09:25', end: '10:05', breakAfter: 15 },
+            { num: 3, start: '10:20', end: '11:00', breakAfter: 15 },
+            { num: 4, start: '11:15', end: '11:55', breakAfter: 10 },
+            { num: 5, start: '12:05', end: '12:45', breakAfter: 15 },
+            { num: 6, start: '13:00', end: '13:40', breakAfter: 10 },
+            { num: 7, start: '13:50', end: '14:30', breakAfter: 5  },
+            { num: 8, start: '14:35', end: '15:15', breakAfter: 0  }
+        ];
+
+        // Расписание 9-А класса по дням недели (1 = Пн ... 5 = Пт)
+        const SCHEDULE = {
+            1: [
+                { subject: 'Разговоры о важном', room: '10' },
+                { subject: 'Алгебра',            room: '11' },
+                { subject: 'География',          room: '26' },
+                { subject: 'Рус. язык',          room: '5'  },
+                { subject: 'История',            room: '25' },
+                { subject: 'ФК',                 room: 'с/з' },
+                { subject: 'ФК',                 room: 'с/з' },
+                { subject: 'Физика',             room: '40' }
+            ],
+            2: [
+                { subject: 'Геометрия',          room: '11' },
+                { subject: 'Литература',         room: '5'  },
+                { subject: 'Литература',         room: '5'  },
+                { subject: 'ОБЗР',               room: '12' },
+                { subject: 'Химия',              room: '15' },
+                { subject: 'Подг. к ГИА (м)',    room: '11' }
+            ],
+            3: [
+                { subject: 'Биология',           room: '15' },
+                { subject: 'Физика',             room: '40' },
+                { subject: 'История',            room: '25' },
+                { subject: 'Алгебра',            room: '11' },
+                { subject: 'Рус. язык',          room: '5'  },
+                { subject: 'ВиСТ',               room: '11' },
+                { subject: 'Общ-во',             room: '25' },
+                { subject: 'ФК',                 room: 'с/з' }
+            ],
+            4: [
+                { subject: 'Профориентация',     room: '10' },
+                { subject: 'География',          room: '26' },
+                { subject: 'Литература',         room: '5'  },
+                { subject: 'Труд',               room: 'маст' },
+                { subject: 'Англ. язык',         room: '10/16' },
+                { subject: 'Англ. язык',         room: '10/16' },
+                { subject: 'Геометрия',          room: '11' },
+                { subject: 'Химия',              room: '15' }
+            ],
+            5: [
+                { subject: 'Англ/Информ',        room: '10/21' },
+                { subject: 'Информ/Англ',        room: '21/16' },
+                { subject: 'Рус. язык',          room: '5'  },
+                { subject: 'Алгебра',            room: '11' },
+                { subject: 'Физика',             room: '40' },
+                { subject: 'Биология',           room: '15' },
+                { subject: 'Сев. ведение',       room: '25' },
+                { subject: 'Подг. к ГИА (р)',    room: '5'  }
+            ]
+        };
+
+        const DAY_SHORT = { 1: 'Пн', 2: 'Вт', 3: 'Ср', 4: 'Чт', 5: 'Пт' };
+        const DAY_FULL  = {
+            0: 'Воскресенье', 1: 'Понедельник', 2: 'Вторник',
+            3: 'Среда', 4: 'Четверг', 5: 'Пятница', 6: 'Суббота'
+        };
+        const MONTHS_GEN = [
+            'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
+            'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+        ];
+
+        // =========================================================
+        // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+        // =========================================================
+        let viewMode = 'full';        // По умолчанию открывается «Приложение», а виджет 4×3 живёт на рабочем столе
+        let selectedDay = null;       // 1..5 (выбранный день в режиме Приложения)
+        let inspectedLessonIdx = null;// индекс урока при клике в режиме Приложения
+        let testTimeState = null;     // { day: 1..5, hours: 0..23, minutes: 0..59, seconds: 0 } или null
+
+        // =========================================================
+        // 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ВРЕМЕНИ (МСК, UTC+3)
+        // =========================================================
+        function toMinutes(hhmm) {
+            const [h, m] = hhmm.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function getRealMoscowTime() {
+            const now = new Date();
+            const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+            const msk = new Date(utcMs + 3 * 3600000);
+            return {
+                dayOfWeek: msk.getDay(), // 0 (Вс) .. 6 (Сб)
+                dateNum: msk.getDate(),
+                monthIdx: msk.getMonth(),
+                hours: msk.getHours(),
+                minutes: msk.getMinutes(),
+                seconds: msk.getSeconds()
+            };
+        }
+
+        function getEffectiveTime() {
+            const real = getRealMoscowTime();
+            // В режиме «Виджет 4×3» ВСЕГДА работает строго реальное время МСК
+            if (viewMode === 'widget' || !testTimeState) {
+                return {
+                    ...real,
+                    isTest: false
+                };
+            }
+            return {
+                dayOfWeek: testTimeState.day,
+                dateNum: real.dateNum,
+                monthIdx: real.monthIdx,
+                hours: testTimeState.hours,
+                minutes: testTimeState.minutes,
+                seconds: real.seconds,
+                isTest: true
+            };
+        }
+
+        function getActiveScheduleDay(dayOfWeek) {
+            // Если выходной (Сб или Вс), показываем расписание на Понедельник (1),
+            // но статус будет учитывать выходной
+            if (dayOfWeek >= 1 && dayOfWeek <= 5) return dayOfWeek;
+            return 1;
+        }
+
+        // Формируем список уроков конкретного дня с привязанными звонками
+        function getDayLessons(dayNum) {
+            const items = SCHEDULE[dayNum] || SCHEDULE[1];
+            return items.map((item, idx) => {
+                const bell = BELLS[idx];
+                const isLast = idx === items.length - 1;
+                return {
+                    index: idx,
+                    num: bell.num,
+                    start: bell.start,
+                    end: bell.end,
+                    startMin: toMinutes(bell.start),
+                    endMin: toMinutes(bell.end),
+                    breakAfter: isLast ? 0 : bell.breakAfter,
+                    isLast,
+                    subject: item.subject,
+                    room: item.room
+                };
+            });
+        }
+
+        // Склонение слова «минута»
+        function pluralMin(n) {
+            const mod10 = n % 10;
+            const mod100 = n % 100;
+            if (mod10 === 1 && mod100 !== 11) return `${n} мин`;
+            return `${n} мин`;
+        }
+
+        function formatDuration(totalMin) {
+            if (totalMin < 60) return `${totalMin} мин`;
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            return m > 0 ? `${h} ч ${m} мин` : `${h} ч`;
+        }
+
+        // =========================================================
+        // 4. РАСЧЁТ ТЕКУЩЕГО СТАТУСА (УРОК / ПЕРЕМЕНА / ДО / СВОБОДЕН)
+        // =========================================================
+        function computeStatus(dayLessons, timeObj, viewingDay) {
+            const isWeekend = (timeObj.dayOfWeek === 0 || timeObj.dayOfWeek === 6);
+            const realSchoolDay = getActiveScheduleDay(timeObj.dayOfWeek);
+            const nowMin = timeObj.hours * 60 + timeObj.minutes;
+            const nowTotalSec = nowMin * 60 + timeObj.seconds;
+
+            const firstLesson = dayLessons[0];
+            const lastLesson = dayLessons[dayLessons.length - 1];
+
+            // Если в режиме Приложения пользователь смотрит другой день недели
+            if (viewMode === 'full' && !isWeekend && viewingDay !== realSchoolDay && !timeObj.isTest) {
+                return {
+                    type: 'other_day',
+                    dayName: DAY_FULL[viewingDay],
+                    range: `${firstLesson.start}–${lastLesson.end}`,
+                    endTime: lastLesson.end
+                };
+            }
+
+            if (isWeekend && !timeObj.isTest) {
+                return {
+                    type: 'weekend',
+                    endTime: lastLesson.end
+                };
+            }
+
+            // 1. До начала первого урока
+            if (nowMin < firstLesson.startMin) {
+                const diffMin = firstLesson.startMin - nowMin;
+                return {
+                    type: 'before',
+                    waitMin: diffMin,
+                    nextLesson: firstLesson,
+                    endTime: lastLesson.end
+                };
+            }
+
+            // 2. Идёт урок или перемена
+            for (let i = 0; i < dayLessons.length; i++) {
+                const lesson = dayLessons[i];
+                if (nowMin >= lesson.startMin && nowMin < lesson.endMin) {
+                    const totalSec = (lesson.endMin - lesson.startMin) * 60;
+                    const passedSec = nowTotalSec - lesson.startMin * 60;
+                    const leftMin = Math.max(1, Math.ceil((lesson.endMin * 60 - nowTotalSec) / 60));
+                    const progress = Math.min(100, Math.max(0, (passedSec / totalSec) * 100));
+                    return {
+                        type: 'lesson',
+                        lesson,
+                        leftMin,
+                        progress,
+                        endTime: lastLesson.end
+                    };
+                }
+
+                // Проверка перемены после этого урока
+                if (!lesson.isLast) {
+                    const nextLesson = dayLessons[i + 1];
+                    if (nowMin >= lesson.endMin && nowMin < nextLesson.startMin) {
+                        const breakTotalSec = (nextLesson.startMin - lesson.endMin) * 60;
+                        const passedSec = nowTotalSec - lesson.endMin * 60;
+                        const leftMin = Math.max(1, Math.ceil((nextLesson.startMin * 60 - nowTotalSec) / 60));
+                        const progress = Math.min(100, Math.max(0, (passedSec / breakTotalSec) * 100));
+                        return {
+                            type: 'break',
+                            breakStart: lesson.end,
+                            breakEnd: nextLesson.start,
+                            breakDuration: lesson.breakAfter,
+                            leftMin,
+                            progress,
+                            nextLesson,
+                            endTime: lastLesson.end
+                        };
+                    }
+                }
+            }
+
+            // 3. После последнего урока — Свободен!
+            return {
+                type: 'free',
+                endTime: lastLesson.end
+            };
+        }
+
+        // =========================================================
+        // 5. ОТРИСОВКА ИНТЕРФЕЙСА
+        // =========================================================
+        function renderDayButtons(currentToday) {
+            const container = document.getElementById('dayButtons');
+            if (!container) return;
+
+            let html = '';
+            for (let d = 1; d <= 5; d++) {
+                const isSelected = selectedDay === d;
+                const isToday = currentToday === d;
+                const activeClasses = isSelected
+                    ? 'bg-gradient-to-r from-sky-400 to-sky-500 text-slate-950 font-bold shadow-md shadow-sky-500/25'
+                    : 'text-sky-200/80 hover:text-white hover:bg-sky-400/10 font-medium';
+                const dotColor = isSelected ? 'bg-slate-950' : 'bg-sky-400';
+
+                html += `
+                    <button onclick="selectDay(${d})" class="py-1.5 rounded-full text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${activeClasses}">
+                        <span>${DAY_SHORT[d]}</span>
+                        ${isToday ? `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>` : ''}
+                    </button>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderStatusBlock(status, dayLessons, isWidget) {
+            const el = document.getElementById('statusBlock');
+            if (!el) return;
+
+            // Если в режиме «Приложение» пользователь кликнул на конкретный урок
+            if (!isWidget && inspectedLessonIdx !== null && dayLessons[inspectedLessonIdx]) {
+                const L = dayLessons[inspectedLessonIdx];
+                const breakText = L.isLast
+                    ? 'После него: домой!'
+                    : `Перемена после: ${L.breakAfter} мин`;
+
+                el.innerHTML = `
+                    <div class="rounded-2xl bg-sky-500/10 border border-sky-400/30 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">Урок ${L.num}</span>
+                            <button onclick="clearInspection()" class="text-[11px] text-sky-300/80 hover:text-white underline cursor-pointer">
+                                ← Статус
+                            </button>
+                        </div>
+                        <div class="text-lg font-bold text-white leading-tight">${L.subject}</div>
+                        <div class="text-sm font-semibold text-sky-300 tabular-nums">${L.start} – ${L.end}</div>
+                        <div class="flex items-center justify-between text-xs text-sky-200/80 pt-1 border-t border-sky-400/15">
+                            <span>Кабинет: <strong class="text-white">${L.room}</strong></span>
+                        </div>
+                        <div class="text-xs font-medium text-sky-200/90">${breakText}</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 1. Идёт урок
+            if (status.type === 'lesson') {
+                const L = status.lesson;
+                const breakInfo = L.isLast
+                    ? 'После него: домой!'
+                    : `Перемена после: ${L.breakAfter} мин`;
+
+                if (isWidget) {
+                    el.innerHTML = `
+                        <div class="space-y-1">
+                            <div class="text-[9.5px] font-semibold uppercase tracking-wider text-sky-300">Идёт ${L.num}-й урок</div>
+                            <div class="text-[13px] sm:text-[14px] font-bold text-white leading-tight truncate">${L.subject}</div>
+                            <div class="text-[11px] font-semibold text-sky-300 tabular-nums">${L.start}–${L.end}</div>
+                            <div class="w-full h-1.5 bg-sky-950/90 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 rounded-full transition-all duration-500" style="width:${status.progress.toFixed(1)}%"></div>
+                            </div>
+                            <div class="text-[10px] text-sky-200/80 tabular-nums">Осталось ${pluralMin(status.leftMin)}</div>
+                            <div class="text-[10px] font-medium text-sky-300/90 truncate">${breakInfo}</div>
+                        </div>
+                    `;
+                } else {
+                    el.innerHTML = `
+                        <div class="space-y-2.5">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/30 text-xs font-semibold text-sky-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+                                Идёт ${L.num}-й урок
+                            </div>
+                            <div class="text-xl font-extrabold text-white leading-tight">${L.subject}</div>
+                            <div class="text-sm font-semibold text-sky-300 tabular-nums">${L.start} – ${L.end} · каб. ${L.room}</div>
+                            <div class="w-full h-2 bg-sky-950/90 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 rounded-full transition-all duration-500" style="width:${status.progress.toFixed(1)}%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-sky-200/85 tabular-nums">
+                                <span>Осталось: <strong class="text-white">${pluralMin(status.leftMin)}</strong></span>
+                            </div>
+                            <div class="text-xs font-medium text-sky-300/95 bg-sky-500/10 border border-sky-400/20 rounded-xl px-3 py-2">
+                                ${breakInfo}
+                            </div>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            // 2. Идёт перемена
+            if (status.type === 'break') {
+                const next = status.nextLesson;
+                if (isWidget) {
+                    el.innerHTML = `
+                        <div class="space-y-1">
+                            <div class="text-[9.5px] font-semibold uppercase tracking-wider text-cyan-300">Перемена (${status.breakDuration} мин)</div>
+                            <div class="text-[14px] font-extrabold text-sky-300 sky-glow leading-tight tabular-nums">${status.breakStart}–${status.breakEnd}</div>
+                            <div class="w-full h-1.5 bg-sky-950/90 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyan-400 to-sky-300 rounded-full transition-all duration-500" style="width:${status.progress.toFixed(1)}%"></div>
+                            </div>
+                            <div class="text-[10px] text-sky-200/80 tabular-nums">Осталось ${pluralMin(status.leftMin)}</div>
+                            <div class="text-[10px] text-sky-100/90 truncate">Далее: ${next.subject} (${next.room})</div>
+                        </div>
+                    `;
+                } else {
+                    el.innerHTML = `
+                        <div class="space-y-2.5">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-400/15 border border-cyan-400/30 text-xs font-semibold text-cyan-300">
+                                Перемена · ${status.breakDuration} мин
+                            </div>
+                            <div class="text-2xl font-extrabold text-sky-300 sky-glow tabular-nums">${status.breakStart} – ${status.breakEnd}</div>
+                            <div class="w-full h-2 bg-sky-950/90 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyan-400 to-sky-300 rounded-full transition-all duration-500" style="width:${status.progress.toFixed(1)}%"></div>
+                            </div>
+                            <div class="text-xs text-sky-200/85 tabular-nums">Осталось: <strong class="text-white">${pluralMin(status.leftMin)}</strong></div>
+                            <div class="text-xs text-sky-100/90 bg-sky-500/10 border border-sky-400/20 rounded-xl px-3 py-2">
+                                Далее в ${next.start}: <strong class="text-white">${next.subject}</strong> (каб. ${next.room})
+                            </div>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            // 3. До начала уроков
+            if (status.type === 'before') {
+                const first = status.nextLesson;
+                if (isWidget) {
+                    el.innerHTML = `
+                        <div class="space-y-1">
+                            <div class="text-[10px] font-medium text-sky-300/85">До начала уроков</div>
+                            <div class="text-[17px] font-extrabold text-sky-300 sky-glow leading-tight tabular-nums">${formatDuration(status.waitMin)}</div>
+                            <div class="text-[10px] text-sky-200/85 truncate">1-й: ${first.subject}</div>
+                            <div class="text-[10px] text-sky-300/75 tabular-nums">Начало в ${first.start} (${first.room})</div>
+                        </div>
+                    `;
+                } else {
+                    el.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="text-xs font-semibold text-sky-300/85">До начала уроков</div>
+                            <div class="text-3xl font-extrabold text-sky-300 sky-glow tabular-nums">${formatDuration(status.waitMin)}</div>
+                            <div class="text-xs text-sky-200/85 bg-sky-500/10 border border-sky-400/20 rounded-xl px-3 py-2">
+                                1-й урок в ${first.start}: <strong class="text-white">${first.subject}</strong> (каб. ${first.room})
+                            </div>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            // 4. Выходной день
+            if (status.type === 'weekend') {
+                el.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="${isWidget ? 'text-[10px]' : 'text-xs'} font-medium text-sky-300/85">Выходной день</div>
+                        <div class="${isWidget ? 'text-[19px]' : 'text-3xl'} font-extrabold text-sky-300 sky-glow leading-tight">Свободен!</div>
+                        <div class="${isWidget ? 'text-[10px]' : 'text-xs'} text-sky-200/70">Показан понедельник</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 5. Просмотр другого дня недели в режиме Приложения
+            if (status.type === 'other_day') {
+                el.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="text-xs font-semibold text-sky-300/85">${status.dayName}</div>
+                        <div class="text-xl font-extrabold text-white tabular-nums">${status.range}</div>
+                        <div class="text-xs text-sky-200/75">Нажми на любой урок слева, чтобы увидеть время и перемену</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 6. Уроки окончены — Свободен! (без надписи «Отдыхай!»)
+            el.innerHTML = `
+                <div class="space-y-1">
+                    <div class="${isWidget ? 'text-[10px]' : 'text-xs'} font-medium text-sky-300/90">Уроки окончены</div>
+                    <div class="${isWidget ? 'text-[19px] sm:text-[21px]' : 'text-3xl'} font-extrabold text-sky-300 sky-glow leading-tight">Свободен!</div>
+                    <div class="${isWidget ? 'text-[10.5px]' : 'text-xs'} text-sky-200/75 tabular-nums">До ${status.endTime} МСК</div>
+                </div>
+            `;
+        }
+
+        function renderApp() {
+            const isWidget = viewMode === 'widget';
+            const timeObj = getEffectiveTime();
+            const currentSchoolDay = getActiveScheduleDay(timeObj.dayOfWeek);
+
+            // В режиме виджета всегда показываем текущий день
+            if (isWidget || selectedDay === null) {
+                selectedDay = currentSchoolDay;
+            }
+
+            const viewingDay = isWidget ? currentSchoolDay : selectedDay;
+            const dayLessons = getDayLessons(viewingDay);
+            const status = computeStatus(dayLessons, timeObj, viewingDay);
+
+            // 1. Обновляем часы МСК
+            document.getElementById('clockHM').textContent = `${pad2(timeObj.hours)}:${pad2(timeObj.minutes)}`;
+            document.getElementById('clockSec').textContent = `:${pad2(timeObj.seconds)}`;
+
+            // 2. Обновляем дату в шапке
+            const headerDayName = (isWidget || viewingDay === currentSchoolDay)
+                ? DAY_FULL[timeObj.dayOfWeek]
+                : DAY_FULL[viewingDay];
+            const dateStr = (isWidget || viewingDay === currentSchoolDay)
+                ? `${headerDayName}, ${timeObj.dateNum} ${MONTHS_GEN[timeObj.monthIdx]}`
+                : headerDayName;
+            document.getElementById('headerDate').textContent = dateStr;
+
+            // 3. Обновляем футер (только диапазон уроков, без счётчика и подсказок)
+            const firstL = dayLessons[0];
+            const lastL = dayLessons[dayLessons.length - 1];
+            document.getElementById('footerRange').textContent = `Уроки: ${firstL.start}–${lastL.end}`;
+
+            // 4. Отрисовываем кнопки дней недели (для режима Приложения)
+            renderDayButtons(currentSchoolDay);
+
+            // 5. Отрисовываем список уроков (только время начала, предмет и кабинет)
+            const lessonsContainer = document.getElementById('lessonsList');
+            const activeLessonIdx = (status.type === 'lesson') ? status.lesson.index : -1;
+
+            let lessonsHtml = '';
+            dayLessons.forEach((L) => {
+                const isActive = L.index === activeLessonIdx;
+                const isInspected = !isWidget && inspectedLessonIdx === L.index;
+                const rowClass = isActive
+                    ? 'lesson-active text-white font-semibold'
+                    : isInspected
+                        ? 'lesson-inspected text-white'
+                        : 'text-sky-100/85 hover:bg-sky-400/10';
+
+                const clickable = isWidget ? '' : `onclick="inspectLesson(${L.index})"`;
+                const cursorClass = isWidget ? '' : 'cursor-pointer';
+
+                lessonsHtml += `
+                    <div ${clickable} class="lesson-row flex items-center justify-between gap-1.5 transition-colors duration-150 ${rowClass} ${cursorClass}">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="tabular-nums shrink-0 ${isActive ? 'text-sky-300 font-bold' : 'text-sky-300/70'}">${L.start}</span>
+                            <span class="truncate">${L.subject}</span>
+                        </div>
+                        <span class="room-badge shrink-0 font-medium tabular-nums ${isActive ? 'bg-sky-400/25 text-sky-200 border border-sky-300/40' : 'bg-sky-950/75 text-sky-200/80 border border-sky-400/15'}">${L.room}</span>
+                    </div>
+                `;
+            });
+            lessonsContainer.innerHTML = lessonsHtml;
+
+            // 6. Отрисовываем правую колонку статуса
+            renderStatusBlock(status, dayLessons, isWidget);
+
+            // 7. Обновляем индикатор тестового времени
+            const indicator = document.getElementById('testIndicator');
+            if (indicator) {
+                if (testTimeState) {
+                    indicator.textContent = `Тест: ${DAY_SHORT[testTimeState.day]}, ${pad2(testTimeState.hours)}:${pad2(testTimeState.minutes)}`;
+                    indicator.className = 'text-[11px] font-semibold text-sky-300';
+                } else {
+                    indicator.textContent = 'Реальное время МСК';
+                    indicator.className = 'text-[11px] font-medium text-sky-300/75';
+                }
+            }
+        }
+
+        // =========================================================
+        // 6. УПРАВЛЕНИЕ РЕЖИМАМИ И ТЕСТОМ ВРЕМЕНИ
+        // =========================================================
+        function setViewMode(mode) {
+            viewMode = mode;
+            inspectedLessonIdx = null;
+
+            const isWidget = mode === 'widget';
+            const topControls = document.getElementById('topControls');
+            const dayButtons = document.getElementById('dayButtons');
+            const mainCard = document.getElementById('mainCard');
+            const testBar = document.getElementById('testBar');
+            const githubBar = document.getElementById('githubExportBar');
+            const btnWidget = document.getElementById('btnModeWidget');
+            const btnFull = document.getElementById('btnModeFull');
+
+            if (isWidget) {
+                if (topControls) {
+                    topControls.classList.remove('max-w-[820px]');
+                    topControls.classList.add('max-w-[400px]');
+                }
+                if (dayButtons) dayButtons.classList.add('hidden');
+                if (testBar) testBar.classList.add('hidden');
+                if (githubBar) githubBar.classList.add('hidden');
+
+                if (mainCard) {
+                    mainCard.classList.remove('mode-full', 'rounded-3xl');
+                    mainCard.classList.add('widget-4x3', 'rounded-[22px]');
+                }
+
+                if (btnWidget) btnWidget.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 bg-gradient-to-r from-sky-400 to-sky-500 text-slate-950 shadow-md shadow-sky-500/25 cursor-pointer';
+                if (btnFull) btnFull.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 text-sky-200/80 hover:text-white cursor-pointer';
+            } else {
+                if (topControls) {
+                    topControls.classList.remove('max-w-[400px]');
+                    topControls.classList.add('max-w-[820px]');
+                }
+                if (dayButtons) dayButtons.classList.remove('hidden');
+                if (testBar) testBar.classList.remove('hidden');
+                if (githubBar) githubBar.classList.remove('hidden');
+
+                if (mainCard) {
+                    mainCard.classList.remove('widget-4x3', 'rounded-[22px]');
+                    mainCard.classList.add('mode-full', 'rounded-3xl');
+                }
+
+                if (btnFull) btnFull.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 bg-gradient-to-r from-sky-400 to-sky-500 text-slate-950 shadow-md shadow-sky-500/25 cursor-pointer';
+                if (btnWidget) btnWidget.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 text-sky-200/80 hover:text-white cursor-pointer';
+            }
+
+            renderApp();
+        }
+
+        function selectDay(dayNum) {
+            selectedDay = dayNum;
+            inspectedLessonIdx = null;
+            if (testTimeState) {
+                testTimeState.day = dayNum;
+            }
+            renderApp();
+        }
+
+        function inspectLesson(idx) {
+            if (viewMode === 'widget') return;
+            inspectedLessonIdx = (inspectedLessonIdx === idx) ? null : idx;
+            renderApp();
+        }
+
+        function clearInspection() {
+            inspectedLessonIdx = null;
+            renderApp();
+        }
+
+        function applyTestPreset(day, hours, minutes) {
+            testTimeState = { day, hours, minutes };
+            selectedDay = day;
+            inspectedLessonIdx = null;
+            const input = document.getElementById('customTimeInput');
+            if (input) input.value = `${pad2(hours)}:${pad2(minutes)}`;
+            renderApp();
+        }
+
+        function applyCustomTime() {
+            const input = document.getElementById('customTimeInput');
+            if (!input || !input.value) return;
+            const [h, m] = input.value.split(':').map(Number);
+            if (isNaN(h) || isNaN(m)) return;
+            const targetDay = selectedDay || getActiveScheduleDay(getRealMoscowTime().dayOfWeek);
+            testTimeState = { day: targetDay, hours: h, minutes: m };
+            inspectedLessonIdx = null;
+            renderApp();
+        }
+
+        function resetToRealTime() {
+            testTimeState = null;
+            selectedDay = getActiveScheduleDay(getRealMoscowTime().dayOfWeek);
+            inspectedLessonIdx = null;
+            renderApp();
+        }
+
+        // =========================================================
+        // 7. ГЕНЕРАТОР ГОТОВОГО ANDROID-ПРОЕКТА ДЛЯ GITHUB (APK + ВИДЖЕТ 4×3)
+        // =========================================================
+        async function downloadGithubFolder() {
+            const statusBox = document.getElementById('exportStatus');
+            const showMsg = (text, isErr = false) => {
+                statusBox.textContent = text;
+                statusBox.className = `mt-2.5 text-xs font-medium rounded-xl px-3 py-2 border ${
+                    isErr
+                        ? 'text-rose-200 bg-rose-500/15 border-rose-400/30'
+                        : 'text-sky-200 bg-sky-500/10 border-sky-400/25'
+                }`;
+            };
+
+            try {
+                if (typeof JSZip === 'undefined') {
+                    showMsg('Библиотека JSZip ещё загружается. Подожди пару секунд и нажми снова.', true);
+                    return;
+                }
+
+                showMsg('Собираю Android-проект с нативным виджетом 4×3 и GitHub Actions...');
+
+                const zip = new JSZip();
+                const root = zip.folder('raspisanie-9a-android');
+
+                // ---------------------------------------------------------
+                // 1. GitHub Actions: автоматическая сборка APK при загрузке на GitHub
+                // ---------------------------------------------------------
+                const workflowYml = `name: Build Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Raspisanie-9A-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+`;
+
+                // ---------------------------------------------------------
+                // 2. Корневые файлы Gradle
+                // ---------------------------------------------------------
+                const settingsGradle = `pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "Raspisanie9A"
+include ':app'
+`;
+
+                const rootBuildGradle = `plugins {
+    id 'com.android.application' version '8.2.2' apply false
+    id 'org.jetbrains.kotlin.android' version '1.9.22' apply false
+}
+`;
+
+                const gradleProperties = `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+kotlin.code.style=official
+android.nonTransitiveRClass=true
+`;
+
+                const appBuildGradle = `plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.rishka.raspisanie9a'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.rishka.raspisanie9a"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+}
+`;
+
+                // ---------------------------------------------------------
+                // 3. AndroidManifest.xml (Приложение + Виджет 4×3 на рабочий стол)
+                // ---------------------------------------------------------
+                const manifestXml = `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher"
+        android:label="Расписание 9-А"
+        android:roundIcon="@drawable/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.NoActionBar">
+
+        <!-- Полноэкранное приложение -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Нативный виджет 4×3 для рабочего стола телефона -->
+        <receiver
+            android:name=".ScheduleWidgetProvider"
+            android:exported="true"
+            android:label="Расписание · 9-А (4×3)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.rishka.raspisanie9a.ACTION_REFRESH_WIDGET" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/schedule_widget_info" />
+        </receiver>
+
+    </application>
+</manifest>
+`;
+
+                // ---------------------------------------------------------
+                // 4. Kotlin-код: MainActivity.kt (открывает только Приложение)
+                // ---------------------------------------------------------
+                const mainActivityKt = `package com.rishka.raspisanie9a
+
+import android.annotation.SuppressLint
+import android.graphics.Color
+import android.os.Bundle
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        window.statusBarColor = Color.parseColor("#071327")
+        window.navigationBarColor = Color.parseColor("#071327")
+
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#071327"))
+            webViewClient = WebViewClient()
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
+        }
+
+        setContentView(webView)
+        webView.loadUrl("file:///android_asset/index.html")
+
+        // Обновляем виджет на рабочем столе при входе в приложение
+        ScheduleWidgetProvider.updateAllWidgets(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ScheduleWidgetProvider.updateAllWidgets(this)
+    }
+}
+`;
+
+                // ---------------------------------------------------------
+                // 5. Kotlin-код: ScheduleData.kt (точное расписание 9-А и звонки МСК)
+                // ---------------------------------------------------------
+                const scheduleDataKt = `package com.rishka.raspisanie9a
+
+import java.util.Calendar
+import java.util.TimeZone
+
+data class Bell(val num: Int, val start: String, val end: String, val breakAfter: Int)
+data class LessonItem(val subject: String, val room: String)
+data class DayLesson(
+    val index: Int,
+    val num: Int,
+    val start: String,
+    val end: String,
+    val startMin: Int,
+    val endMin: Int,
+    val breakAfter: Int,
+    val isLast: Boolean,
+    val subject: String,
+    val room: String
+)
+
+data class WidgetStatus(
+    val activeLessonIndex: Int,
+    val label: String,
+    val headline: String,
+    val line1: String,
+    val line2: String,
+    val headlineIsBig: Boolean
+)
+
+object ScheduleData {
+
+    private val BELLS = listOf(
+        Bell(1, "08:30", "09:10", 15),
+        Bell(2, "09:25", "10:05", 15),
+        Bell(3, "10:20", "11:00", 15),
+        Bell(4, "11:15", "11:55", 10),
+        Bell(5, "12:05", "12:45", 15),
+        Bell(6, "13:00", "13:40", 10),
+        Bell(7, "13:50", "14:30", 5),
+        Bell(8, "14:35", "15:15", 0)
+    )
+
+    private val SCHEDULE: Map<Int, List<LessonItem>> = mapOf(
+        1 to listOf(
+            LessonItem("Разговоры о важном", "10"),
+            LessonItem("Алгебра", "11"),
+            LessonItem("География", "26"),
+            LessonItem("Рус. язык", "5"),
+            LessonItem("История", "25"),
+            LessonItem("ФК", "с/з"),
+            LessonItem("ФК", "с/з"),
+            LessonItem("Физика", "40")
+        ),
+        2 to listOf(
+            LessonItem("Геометрия", "11"),
+            LessonItem("Литература", "5"),
+            LessonItem("Литература", "5"),
+            LessonItem("ОБЗР", "12"),
+            LessonItem("Химия", "15"),
+            LessonItem("Подг. к ГИА (м)", "11")
+        ),
+        3 to listOf(
+            LessonItem("Биология", "15"),
+            LessonItem("Физика", "40"),
+            LessonItem("История", "25"),
+            LessonItem("Алгебра", "11"),
+            LessonItem("Рус. язык", "5"),
+            LessonItem("ВиСТ", "11"),
+            LessonItem("Общ-во", "25"),
+            LessonItem("ФК", "с/з")
+        ),
+        4 to listOf(
+            LessonItem("Профориентация", "10"),
+            LessonItem("География", "26"),
+            LessonItem("Литература", "5"),
+            LessonItem("Труд", "маст"),
+            LessonItem("Англ. язык", "10/16"),
+            LessonItem("Англ. язык", "10/16"),
+            LessonItem("Геометрия", "11"),
+            LessonItem("Химия", "15")
+        ),
+        5 to listOf(
+            LessonItem("Англ/Информ", "10/21"),
+            LessonItem("Информ/Англ", "21/16"),
+            LessonItem("Рус. язык", "5"),
+            LessonItem("Алгебра", "11"),
+            LessonItem("Физика", "40"),
+            LessonItem("Биология", "15"),
+            LessonItem("Сев. ведение", "25"),
+            LessonItem("Подг. к ГИА (р)", "5")
+        )
+    )
+
+    private val DAY_NAMES = mapOf(
+        Calendar.SUNDAY to "Воскресенье",
+        Calendar.MONDAY to "Понедельник",
+        Calendar.TUESDAY to "Вторник",
+        Calendar.WEDNESDAY to "Среда",
+        Calendar.THURSDAY to "Четверг",
+        Calendar.FRIDAY to "Пятница",
+        Calendar.SATURDAY to "Суббота"
+    )
+
+    private val MONTHS = arrayOf(
+        "янв", "фев", "мар", "апр", "мая", "июн",
+        "июл", "авг", "сен", "окт", "ноя", "дек"
+    )
+
+    fun moscowCalendar(): Calendar = Calendar.getInstance(TimeZone.getTimeZone("Europe/Moscow"))
+
+    fun getHeaderDate(cal: Calendar): String {
+        val dayName = DAY_NAMES[cal.get(Calendar.DAY_OF_WEEK)] ?: "Понедельник"
+        val dayNum = cal.get(Calendar.DAY_OF_MONTH)
+        val month = MONTHS[cal.get(Calendar.MONTH)]
+        return "$dayName, $dayNum $month"
+    }
+
+    fun getSchoolDayNumber(cal: Calendar): Int {
+        return when (cal.get(Calendar.DAY_OF_WEEK)) {
+            Calendar.MONDAY -> 1
+            Calendar.TUESDAY -> 2
+            Calendar.WEDNESDAY -> 3
+            Calendar.THURSDAY -> 4
+            Calendar.FRIDAY -> 5
+            else -> 1
+        }
+    }
+
+    fun isWeekend(cal: Calendar): Boolean {
+        val dow = cal.get(Calendar.DAY_OF_WEEK)
+        return dow == Calendar.SATURDAY || dow == Calendar.SUNDAY
+    }
+
+    private fun toMin(hhmm: String): Int {
+        val parts = hhmm.split(":")
+        return parts[0].toInt() * 60 + parts[1].toInt()
+    }
+
+    fun getDayLessons(dayNum: Int): List<DayLesson> {
+        val items = SCHEDULE[dayNum] ?: SCHEDULE[1]!!
+        return items.mapIndexed { idx, item ->
+            val bell = BELLS[idx]
+            val isLast = idx == items.lastIndex
+            DayLesson(
+                index = idx,
+                num = bell.num,
+                start = bell.start,
+                end = bell.end,
+                startMin = toMin(bell.start),
+                endMin = toMin(bell.end),
+                breakAfter = if (isLast) 0 else bell.breakAfter,
+                isLast = isLast,
+                subject = item.subject,
+                room = item.room
+            )
+        }
+    }
+
+    private fun formatWait(totalMin: Int): String {
+        if (totalMin < 60) return "$totalMin мин"
+        val h = totalMin / 60
+        val m = totalMin % 60
+        return if (m > 0) "$h ч $m мин" else "$h ч"
+    }
+
+    fun computeStatus(cal: Calendar, lessons: List<DayLesson>): WidgetStatus {
+        val first = lessons.first()
+        val last = lessons.last()
+
+        if (isWeekend(cal)) {
+            return WidgetStatus(
+                activeLessonIndex = -1,
+                label = "Выходной день",
+                headline = "Свободен!",
+                line1 = "Показан понедельник",
+                line2 = "",
+                headlineIsBig = true
+            )
+        }
+
+        val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+
+        if (nowMin < first.startMin) {
+            val wait = first.startMin - nowMin
+            return WidgetStatus(
+                activeLessonIndex = -1,
+                label = "До начала уроков",
+                headline = formatWait(wait),
+                line1 = "1-й: \${first.subject}",
+                line2 = "Начало в \${first.start} (\${first.room})",
+                headlineIsBig = true
+            )
+        }
+
+        for (i in lessons.indices) {
+            val l = lessons[i]
+            if (nowMin >= l.startMin && nowMin < l.endMin) {
+                val left = (l.endMin - nowMin).coerceAtLeast(1)
+                val breakInfo = if (l.isLast) "После него: домой!" else "Перемена: \${l.breakAfter} мин"
+                return WidgetStatus(
+                    activeLessonIndex = l.index,
+                    label = "Идёт \${l.num}-й урок",
+                    headline = l.subject,
+                    line1 = "\${l.start}–\${l.end} · ост. $left мин",
+                    line2 = breakInfo,
+                    headlineIsBig = false
+                )
+            }
+            if (!l.isLast) {
+                val next = lessons[i + 1]
+                if (nowMin >= l.endMin && nowMin < next.startMin) {
+                    val left = (next.startMin - nowMin).coerceAtLeast(1)
+                    return WidgetStatus(
+                        activeLessonIndex = -1,
+                        label = "Перемена (\${l.breakAfter} мин)",
+                        headline = "\${l.end}–\${next.start}",
+                        line1 = "Осталось $left мин",
+                        line2 = "Далее: \${next.subject}",
+                        headlineIsBig = false
+                    )
+                }
+            }
+        }
+
+        return WidgetStatus(
+            activeLessonIndex = -1,
+            label = "Уроки окончены",
+            headline = "Свободен!",
+            line1 = "До \${last.end} МСК",
+            line2 = "",
+            headlineIsBig = true
+        )
+    }
+}
+`;
+
+                // ---------------------------------------------------------
+                // 6. Kotlin-код: ScheduleWidgetProvider.kt (Нативный виджет 4×3)
+                // ---------------------------------------------------------
+                const widgetProviderKt = `package com.rishka.raspisanie9a
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+
+class ScheduleWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        for (appWidgetId in appWidgetIds) {
+            updateWidget(context, appWidgetManager, appWidgetId)
+        }
+        scheduleNextUpdate(context)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        val action = intent.action
+        if (action == ACTION_REFRESH || action == Intent.ACTION_TIME_CHANGED || action == Intent.ACTION_TIMEZONE_CHANGED) {
+            updateAllWidgets(context)
+            scheduleNextUpdate(context)
+        }
+    }
+
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        scheduleNextUpdate(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarmManager.cancel(getRefreshPendingIntent(context))
+    }
+
+    companion object {
+        const val ACTION_REFRESH = "com.rishka.raspisanie9a.ACTION_REFRESH_WIDGET"
+
+        private val ROW_IDS = intArrayOf(
+            R.id.row_0, R.id.row_1, R.id.row_2, R.id.row_3,
+            R.id.row_4, R.id.row_5, R.id.row_6, R.id.row_7
+        )
+        private val TIME_IDS = intArrayOf(
+            R.id.time_0, R.id.time_1, R.id.time_2, R.id.time_3,
+            R.id.time_4, R.id.time_5, R.id.time_6, R.id.time_7
+        )
+        private val SUBJ_IDS = intArrayOf(
+            R.id.subj_0, R.id.subj_1, R.id.subj_2, R.id.subj_3,
+            R.id.subj_4, R.id.subj_5, R.id.subj_6, R.id.subj_7
+        )
+        private val ROOM_IDS = intArrayOf(
+            R.id.room_0, R.id.room_1, R.id.room_2, R.id.room_3,
+            R.id.room_4, R.id.room_5, R.id.room_6, R.id.room_7
+        )
+
+        fun updateAllWidgets(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, ScheduleWidgetProvider::class.java))
+            for (id in ids) {
+                updateWidget(context, manager, id)
+            }
+        }
+
+        private fun getRefreshPendingIntent(context: Context): PendingIntent {
+            val intent = Intent(context, ScheduleWidgetProvider::class.java).apply {
+                action = ACTION_REFRESH
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                1001,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        private fun scheduleNextUpdate(context: Context) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val triggerAt = System.currentTimeMillis() + 60_000L
+            alarmManager.set(AlarmManager.RTC, triggerAt, getRefreshPendingIntent(context))
+        }
+
+        fun updateWidget(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
+            val views = RemoteViews(context.packageName, R.layout.widget_schedule)
+            val cal = ScheduleData.moscowCalendar()
+            val schoolDay = ScheduleData.getSchoolDayNumber(cal)
+            val lessons = ScheduleData.getDayLessons(schoolDay)
+            val status = ScheduleData.computeStatus(cal, lessons)
+
+            // Шапка и футер
+            views.setTextViewText(R.id.widget_date, ScheduleData.getHeaderDate(cal))
+            views.setTextViewText(R.id.widget_footer, "Уроки: \${lessons.first().start}–\${lessons.last().end}")
+
+            // Список уроков (только время начала, предмет и кабинет)
+            for (i in 0 until 8) {
+                if (i < lessons.size) {
+                    val l = lessons[i]
+                    val isActive = i == status.activeLessonIndex
+                    views.setViewVisibility(ROW_IDS[i], View.VISIBLE)
+                    views.setTextViewText(TIME_IDS[i], l.start)
+                    views.setTextViewText(SUBJ_IDS[i], l.subject)
+                    views.setTextViewText(ROOM_IDS[i], l.room)
+
+                    views.setInt(
+                        ROW_IDS[i],
+                        "setBackgroundResource",
+                        if (isActive) R.drawable.lesson_active_bg else android.R.color.transparent
+                    )
+                    views.setTextColor(
+                        TIME_IDS[i],
+                        Color.parseColor(if (isActive) "#38BDF8" else "#93C5FD")
+                    )
+                    views.setTextColor(
+                        SUBJ_IDS[i],
+                        Color.parseColor(if (isActive) "#FFFFFF" else "#E0F2FE")
+                    )
+                } else {
+                    views.setViewVisibility(ROW_IDS[i], View.GONE)
+                }
+            }
+
+            // Правая колонка статуса
+            views.setTextViewText(R.id.status_label, status.label)
+            views.setTextViewText(R.id.status_headline, status.headline)
+            views.setTextViewTextSize(
+                R.id.status_headline,
+                TypedValue.COMPLEX_UNIT_SP,
+                if (status.headlineIsBig) 18f else 13.5f
+            )
+            views.setTextViewText(R.id.status_line1, status.line1)
+            if (status.line2.isNotEmpty()) {
+                views.setViewVisibility(R.id.status_line2, View.VISIBLE)
+                views.setTextViewText(R.id.status_line2, status.line2)
+            } else {
+                views.setViewVisibility(R.id.status_line2, View.GONE)
+            }
+
+            // Клик по виджету открывает полноэкранное приложение
+            val openAppIntent = Intent(context, MainActivity::class.java)
+            val openAppPending = PendingIntent.getActivity(
+                context,
+                2001,
+                openAppIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_root, openAppPending)
+
+            manager.updateAppWidget(appWidgetId, views)
+        }
+    }
+}
+`;
+
+                // ---------------------------------------------------------
+                // 7. XML-ресурсы виджета 4×3 (дизайн в тёмно-голубой теме)
+                // ---------------------------------------------------------
+                const widgetInfoXml = `<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="180dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_schedule"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />
+`;
+
+                const widgetBgXml = `<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:startColor="#E60B1E3B"
+        android:endColor="#EB071327" />
+    <corners android:radius="20dp" />
+    <stroke android:width="1dp" android:color="#4038BDF8" />
+</shape>
+`;
+
+                const lessonActiveBgXml = `<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#3338BDF8" />
+    <corners android:radius="6dp" />
+</shape>
+`;
+
+                const roomBadgeBgXml = `<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#B30C2342" />
+    <corners android:radius="8dp" />
+    <stroke android:width="0.5dp" android:color="#3338BDF8" />
+</shape>
+`;
+
+                const icLauncherXml = `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:fillColor="#071327"
+        android:pathData="M0,0h512v512h-512z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M96,144 L416,144 A22,22 0 0,1 416,188 L96,188 A22,22 0 0,1 96,144 Z" />
+    <path
+        android:fillColor="#E0F2FE"
+        android:pathData="M96,236 L348,236 A22,22 0 0,1 348,280 L96,280 A22,22 0 0,1 96,236 Z" />
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M96,328 L272,328 A22,22 0 0,1 272,372 L96,372 A22,22 0 0,1 96,328 Z" />
+</vector>
+`;
+
+                // Генерируем 8 компактных строк уроков для XML-разметки виджета 4×3
+                let xmlLessonRows = '';
+                for (let i = 0; i < 8; i++) {
+                    xmlLessonRows += `
+            <LinearLayout
+                android:id="@+id/row_${i}"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/time_${i}"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="08:30"
+                    android:textColor="#93C5FD"
+                    android:textSize="10.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:layout_marginEnd="5dp" />
+
+                <TextView
+                    android:id="@+id/subj_${i}"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Предмет"
+                    android:textColor="#E0F2FE"
+                    android:textSize="10.5sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/room_${i}"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="10"
+                    android:textColor="#BAE6FD"
+                    android:textSize="9sp"
+                    android:background="@drawable/room_badge_bg"
+                    android:paddingStart="5dp"
+                    android:paddingEnd="5dp"
+                    android:paddingTop="1dp"
+                    android:paddingBottom="1dp"
+                    android:layout_marginStart="4dp" />
+            </LinearLayout>`;
+                }
+
+                const widgetLayoutXml = `<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="10dp">
+
+    <!-- Шапка: Расписание · 9-А | by rishka | Дата -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="5dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.15"
+            android:text="Расписание · 9-А"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="by rishka"
+            android:textColor="#997DD3FC"
+            android:textSize="9.5sp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp" />
+
+        <TextView
+            android:id="@+id/widget_date"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:text="Четверг, 3 дек"
+            android:textColor="#CCBAE6FD"
+            android:textSize="10.5sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <!-- Разделитель шапки -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#2638BDF8" />
+
+    <!-- Основное тело: Левая колонка (уроки) + Правая колонка (МСК и статус) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
+
+        <!-- Левая колонка: список уроков -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.52"
+            android:orientation="vertical"
+            android:paddingEnd="6dp">${xmlLessonRows}
+        </LinearLayout>
+
+        <!-- Вертикальный разделитель -->
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="#2638BDF8" />
+
+        <!-- Правая колонка: живое время МСК + динамический статус -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Время МСК"
+                android:textColor="#BF7DD3FC"
+                android:textSize="10sp" />
+
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format24Hour="HH:mm"
+                android:format12Hour="HH:mm"
+                android:timeZone="Europe/Moscow"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false" />
+
+            <!-- Распорка, чтобы статус прижимался книзу -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/status_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Уроки окончены"
+                android:textColor="#E67DD3FC"
+                android:textSize="10sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/status_headline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Свободен!"
+                android:textColor="#38BDF8"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:maxLines="2"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/status_line1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="До 15:15 МСК"
+                android:textColor="#CCBAE6FD"
+                android:textSize="10sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/status_line2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="#E67DD3FC"
+                android:textSize="9.5sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Разделитель футера -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#2638BDF8" />
+
+    <!-- Футер: только диапазон уроков -->
+    <TextView
+        android:id="@+id/widget_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp"
+        android:text="Уроки: 08:30–15:15"
+        android:textColor="#CCBAE6FD"
+        android:textSize="10.5sp" />
+
+</LinearLayout>
+`;
+
+                // ---------------------------------------------------------
+                // 8. Чистый index.html для Android assets (ТОЛЬКО полноэкранное Приложение)
+                // ---------------------------------------------------------
+                const cloneDoc = document.documentElement.cloneNode(true);
+                const modeSwitcher = cloneDoc.querySelector('#modeSwitcherContainer');
+                if (modeSwitcher) modeSwitcher.remove();
+                const exportSection = cloneDoc.querySelector('#githubExportBar');
+                if (exportSection) exportSection.remove();
+                const jszipTag = cloneDoc.querySelector('#jszipScript');
+                if (jszipTag) jszipTag.remove();
+                const appHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+
+                // ---------------------------------------------------------
+                // 9. Подробная инструкция README.md
+                // ---------------------------------------------------------
+                const readmeMd = `# Расписание · 9-А (Android + Виджет 4×3 на рабочий стол)
+
+Готовый Android-проект:
+- **Приложение** открывается на весь экран с переключением дней (\`Пн–Пт\`), деталями уроков и тестом времени.
+- **Виджет 4×3** устанавливается прямо на рабочий стол телефона (живое время МСК, расписание 9-А, статус урока/перемены/«Свободен!», надпись \`by rishka\` по центру).
+
+## Как получить APK через GitHub (без Android Studio)
+
+1. Создай новый репозиторий на [GitHub](https://github.com/new) (например, \`raspisanie-9a-android\`).
+2. Распакуй скачанный архив и загрузи **всё содержимое папки** \`raspisanie-9a-android\` в корень репозитория (важно, чтобы папка \`.github\` тоже загрузилась!).
+3. Открой вкладку **Actions** в своём репозитории на GitHub.
+4. Дождись окончания сборки **Build Android APK** (1–2 минуты, появится зелёная галочка).
+5. Нажми на сборку → внизу в разделе **Artifacts** скачай **Raspisanie-9A-APK**.
+6. Распакуй \`app-debug.apk\`, перекинь на телефон и установи.
+
+## Как добавить виджет 4×3 на рабочий стол телефона
+
+1. Зажми пустое место на рабочем столе телефона.
+2. Нажми **Виджеты**.
+3. Найди **Расписание · 9-А (4×3)** и перетащи его на экран!
+`;
+
+                // Раскладываем все файлы по структуре Android-проекта
+                root.file('.github/workflows/build-apk.yml', workflowYml);
+                root.file('settings.gradle', settingsGradle);
+                root.file('build.gradle', rootBuildGradle);
+                root.file('gradle.properties', gradleProperties);
+                root.file('README.md', readmeMd);
+
+                root.file('app/build.gradle', appBuildGradle);
+                root.file('app/src/main/AndroidManifest.xml', manifestXml);
+                root.file('app/src/main/java/com/rishka/raspisanie9a/MainActivity.kt', mainActivityKt);
+                root.file('app/src/main/java/com/rishka/raspisanie9a/ScheduleData.kt', scheduleDataKt);
+                root.file('app/src/main/java/com/rishka/raspisanie9a/ScheduleWidgetProvider.kt', widgetProviderKt);
+
+                root.file('app/src/main/res/xml/schedule_widget_info.xml', widgetInfoXml);
+                root.file('app/src/main/res/drawable/widget_bg.xml', widgetBgXml);
+                root.file('app/src/main/res/drawable/lesson_active_bg.xml', lessonActiveBgXml);
+                root.file('app/src/main/res/drawable/room_badge_bg.xml', roomBadgeBgXml);
+                root.file('app/src/main/res/drawable/ic_launcher.xml', icLauncherXml);
+                root.file('app/src/main/res/layout/widget_schedule.xml', widgetLayoutXml);
+                root.file('app/src/main/assets/index.html', appHtml);
+
+                const blob = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'raspisanie-9a-android.zip';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+                showMsg('Готово! Архив raspisanie-9a-android.zip скачан. Закинь файлы на GitHub — во вкладке Actions соберётся APK с виджетом 4×3 на рабочий стол!');
+            } catch (err) {
+                console.error(err);
+                showMsg('Не удалось собрать архив: ' + err.message, true);
+            }
+        }
+
+        // =========================================================
+        // 8. ЗАПУСК ПРИЛОЖЕНИЯ
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            setViewMode('full');
+            setInterval(renderApp, 1000);
+        });
+    </script>
+
+</body></html>
